@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LingoForge — Learn 100+ Languages</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--text:#171a24;--muted:#687086;--accent:#5b5cf0;--line:#e8e9f0}
+body.dark{--bg:#10121a;--card:#191d29;--text:#f4f6ff;--muted:#aab1c6;--accent:#8586ff;--line:#2b3040}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+header{padding:18px 16px;display:flex;justify-content:space-between;align-items:center;max-width:760px;margin:auto}
+.logo{font-size:22px;font-weight:800;color:var(--accent)}button,select,input{font:inherit;border-radius:12px;border:1px solid var(--line);padding:12px;background:var(--card);color:var(--text)}
+main{max-width:760px;margin:auto;padding:0 16px 90px}.hero{padding:24px 0 12px}.hero h1{font-size:34px;margin:0 0 8px}.hero p{color:var(--muted)}
+.tabs{display:flex;gap:8px;overflow:auto;margin:16px 0}.tab{white-space:nowrap}.tab.active,.primary{background:var(--accent);color:white;border-color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 3px 12px #00000008}
+.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}textarea{width:100%;min-height:105px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);color:var(--text);font:inherit}
+.result{min-height:70px;margin-top:10px;padding:12px;background:var(--bg);border-radius:12px}.hidden{display:none}.chat{height:250px;overflow:auto;background:var(--bg);border-radius:12px;padding:10px}.bubble{padding:10px 12px;border-radius:14px;margin:8px 0;max-width:85%}.me{background:var(--accent);color:#fff;margin-left:auto}.bot{background:var(--card);border:1px solid var(--line)}
+.option{display:block;width:100%;margin:8px 0;text-align:left}.score{font-weight:bold;color:var(--accent)}
+footer{position:fixed;bottom:0;left:0;right:0;text-align:center;padding:10px;background:var(--card);border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+</style>
+</head><body>
+<header><div class="logo">LingoForge</div><button onclick="toggleDark()">🌙 Dark</button></header>
+<main>
+<section class="hero"><h1>Learn any language.</h1><p>Practice English with 100+ language learners — free starter version.</p></section>
+<div class="tabs">
+<button class="tab active" onclick="show('translate',this)">Translate</button>
+<button class="tab" onclick="show('chat',this)">AI Practice</button>
+<button class="tab" onclick="show('quiz',this)">Quiz</button>
+<button class="tab" onclick="show('progress',this)">Progress</button>
+</div>
+<section id="translate" class="panel">
+<div class="card"><h2>Translator</h2><div class="row"><select id="from"><option>English</option></select><select id="to"></select></div>
+<textarea id="text" placeholder="Write something in English…"></textarea><button class="primary" style="width:100%;margin-top:10px" onclick="translateText()">Translate</button><div id="result" class="result">Your translation will appear here.</div>
+<p style="color:var(--muted);font-size:12px">This offline demo includes common phrases. Real 100+ language AI translation needs an API later.</p></div></section>
+<section id="chat" class="panel hidden"><div class="card"><h2>AI Language Practice</h2><div id="messages" class="chat"><div class="bubble bot">Hi! I’m LingoForge Tutor. Write an English sentence and I will help you improve it.</div></div><div class="row" style="margin-top:10px"><input id="chatInput" placeholder="Type your sentence…" onkeydown="if(event.key==='Enter')sendChat()"><button class="primary" onclick="sendChat()">Send</button></div></div></section>
+<section id="quiz" class="panel hidden"><div class="card"><h2>Daily Quiz</h2><p id="question"></p><div id="answers"></div><p id="quizResult" class="score"></p><button onclick="newQuiz()">New question</button></div></section>
+<section id="progress" class="panel hidden"><div class="card"><h2>Your Progress</h2><p>🔥 Streak: <b id="streak">0</b> days</p><p>⭐ Quiz points: <b id="points">0</b></p><button class="primary" onclick="checkIn()">Check in today</button></div></section>
+</main><footer>LingoForge • Built by you</footer>
+<script>
+const langs=["Urdu","Arabic","Spanish","French","German","Hindi","Turkish","Chinese","Japanese","Korean","Italian","Russian","Portuguese","Bengali","Punjabi","Pashto","Persian","Indonesian","Malay","Swahili","Dutch","Greek","Thai","Vietnamese","Polish","Romanian","Hebrew","Tamil","Telugu","Filipino","100+ Languages"];
+const to=document.getElementById('to');langs.forEach(x=>to.add(new Option(x,x)));
+let points=+localStorage.points||0, streak=+localStorage.streak||0; document.getElementById('points').textContent=points;document.getElementById('streak').textContent=streak;
+function toggleDark(){document.body.classList.toggle('dark');localStorage.dark=document.body.classList.contains('dark')}if(localStorage.dark==="true")toggleDark();
+function show(id,b){document.querySelectorAll('.panel').forEach(x=>x.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active')}
+const dict={hello:{Urdu:"ہیلو",Arabic:"مرحبا",Spanish:"Hola",French:"Bonjour",German:"Hallo",Turkish:"Merhaba",Hindi:"नमस्ते"},thanks:{Urdu:"شکریہ",Arabic:"شكراً",Spanish:"Gracias",French:"Merci",German:"Danke",Turkish:"Teşekkürler",Hindi:"धन्यवाद"},goodbye:{Urdu:"خدا حافظ",Arabic:"مع السلامة",Spanish:"Adiós",French:"Au revoir",German:"Auf Wiedersehen",Turkish:"Hoşça kal",Hindi:"अलविदा"}};
+function translateText(){let t=document.getElementById('text').value.trim().toLowerCase(),l=to.value;let r=dict[t]?.[l];document.getElementById('result').textContent=r?`${l}: ${r}`:`Demo translation: “${document.getElementById('text').value}” → ${l}. Add a translation API later for full translations.`}
+function sendChat(){let i=document.getElementById('chatInput'),v=i.value.trim();if(!v)return;let m=document.getElementById('messages');m.innerHTML+=`<div class="bubble me">${escapeHtml(v)}</div>`;let reply=v.endsWith('?')?"Great question! Try saying it slowly, then use it in one more sentence.":"Nice! A more natural version could be: “"+v.charAt(0).toUpperCase()+v.slice(1)+".” Keep practicing!";m.innerHTML+=`<div class="bubble bot">${reply}</div>`;i.value="";m.scrollTop=m.scrollHeight}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+const qs=[["What is “Hello” in Spanish?",["Hola","Merci","Danke"],0],["What is “Thank you” in Urdu?",["شکریہ","ہیلو","خدا حافظ"],0],["Which sentence is correct?",["I am learning English.","I learning am English.","English learning I am."],0]];
+function newQuiz(){let q=qs[Math.floor(Math.random()*qs.length)];document.getElementById('question').textContent=q[0];let a=document.getElementById('answers');a.innerHTML="";document.getElementById('quizResult').textContent="";q[1].forEach((x,i)=>{let b=document.createElement('button');b.className='option';b.textContent=x;b.onclick=()=>{if(i===q[2]){points+=10;localStorage.points=points;document.getElementById('points').textContent=points;document.getElementById('quizResult').textContent="Correct! +10 points";}else document.getElementById('quizResult').textContent="Try again!";};a.appendChild(b)})}
+function checkIn(){streak++;localStorage.streak=streak;document.getElementById('streak').textContent=streak;alert("Checked in! Keep your streak going.")}newQuiz();
+</script></body></html>
